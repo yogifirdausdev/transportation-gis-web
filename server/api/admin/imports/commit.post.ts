@@ -8,9 +8,9 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event)
   const token = String(body?.token || '')
   const skipDuplicates = body?.skipDuplicates !== false
-  if (!token) throw createError({ statusCode:400, statusMessage:'Preview token tidak valid' })
+  if (!token) throw createError({ statusCode:400, statusMessage:'Token pratinjau tidak valid' })
   const temp = await findTempImport(token)
-  if (!temp) throw createError({ statusCode:400, statusMessage:'File preview sudah tidak tersedia. Upload ulang file.' })
+  if (!temp) throw createError({ statusCode:400, statusMessage:'File pratinjau sudah tidak tersedia. Unggah ulang file.' })
   const originalName = temp.filename.replace(`${token}-`, '')
   const parsed = await parseWorkbook(temp.buffer)
   const rows = await validateRows(parsed, skipDuplicates)
@@ -26,8 +26,8 @@ export default defineEventHandler(async (event) => {
     for (const row of ready) {
       let photoPath: string | null = null
       if (row.photo) {
-        const ext = row.photo.extension === 'jpeg' ? 'jpg' : row.photo.extension
-        photoPath = await saveUpload(row.photo.buffer, `excel-row-${row.rowNumber}.${ext}`, `batch-${batchId}`)
+        // An embedded picture in an unsupported format is dropped, not fatal.
+        photoPath = await saveUpload(row.photo.buffer, `batch-${batchId}`).catch(() => null)
       }
       await client.query(`
         INSERT INTO locations(location_name,category_id,district_id,district_raw,fiscal_year,implementation_status,latitude,longitude,condition,photo_path,source_type,source_file_name,source_row,import_batch_id,created_by)
