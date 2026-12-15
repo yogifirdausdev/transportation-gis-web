@@ -1,5 +1,5 @@
-import { requireUser } from '../../../utils/auth'
-import { q } from '../../../utils/db'
+import { requireUser } from '../../../../utils/auth'
+import { q } from '../../../../utils/db'
 export default defineEventHandler(async (event) => {
   await requireUser(event, ['admin','manager'])
   const id=getRouterParam(event,'id')!

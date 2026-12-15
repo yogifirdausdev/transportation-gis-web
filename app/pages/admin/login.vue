@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Map, LogIn } from 'lucide-vue-next'
 const email=ref(''); const password=ref(''); const loading=ref(false); const error=ref('')
-async function submit(){ loading.value=true; error.value=''; try { await $fetch('/api/auth/login',{method:'POST',body:{email:email.value,password:password.value}}); await navigateTo('/admin') } catch(e:any){ error.value=e?.data?.statusMessage || 'Login gagal' } finally{loading.value=false} }
+async function submit(){ loading.value=true; error.value=''; try { await $fetch('/api/auth/login',{method:'POST',body:{email:email.value,password:password.value}}); await navigateTo('/admin') } catch(e:any){ error.value=errorMessage(e,'Login gagal') } finally{loading.value=false} }
 </script>
 <template>
   <div class="grid min-h-screen place-items-center bg-gradient-to-br from-slate-50 via-white to-teal-50 p-4">

@@ -35,7 +35,7 @@ async function doPreview() {
       body: fd,
     });
   } catch (e: any) {
-    error.value = e?.data?.statusMessage || "Pratinjau gagal";
+    error.value = errorMessage(e,"Pratinjau gagal");
   } finally {
     loading.value = false;
   }
@@ -55,7 +55,7 @@ async function commit() {
     preview.value = null;
     file.value = null;
   } catch (e: any) {
-    error.value = e?.data?.statusMessage || "Impor gagal";
+    error.value = errorMessage(e,"Impor gagal");
   } finally {
     committing.value = false;
   }
