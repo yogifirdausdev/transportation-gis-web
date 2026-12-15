@@ -22,8 +22,10 @@ export default defineEventHandler(async (event) => {
   if (query.search) { params.push(`%${String(query.search)}%`); where.push(`l.location_name ILIKE $${params.length}`) }
 
   const fiscalYearSelect = user ? 'l.fiscal_year' : 'NULL::integer AS fiscal_year'
+  // Condition is internal: only signed-in users get it.
+  const conditionSelect = user ? 'l.condition' : 'NULL::text AS condition'
   const result = await q(`
-    SELECT l.id,l.location_name,l.latitude,l.longitude,l.photo_path,${fiscalYearSelect},l.implementation_status,
+    SELECT l.id,l.location_name,l.latitude,l.longitude,l.photo_path,${fiscalYearSelect},${conditionSelect},l.implementation_status,
            c.name category,c.color category_color,c.icon_key category_icon_key,
            COALESCE(d.name,l.district_raw) district
     FROM locations l

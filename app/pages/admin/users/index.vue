@@ -11,18 +11,18 @@ async function add(){
     Object.assign(addForm,{name:'',email:'',password:'',role:'editor'})
     await refresh()
     notice.value=`User ${name} berhasil ditambahkan.`
-  }catch(e:any){error.value=e?.data?.statusMessage||'Gagal menambah user'}
+  }catch(e:any){error.value=errorMessage(e,'Gagal menambah user')}
   finally{busy.value=''}
 }
 async function save(u:any){
   error.value=''; notice.value=''; busy.value=u.id
   try{
     const passwordChanged=Boolean(u.newPassword)
-    await $fetch(`/api/admin/users/${u.id}`,{method:'PUT',body:{name:u.name,email:u.email,role:u.role,is_active:u.is_active,password:u.newPassword||undefined}})
+    await $fetch(`/api/admin/users/${u.id}/update`,{method:'POST',body:{name:u.name,email:u.email,role:u.role,is_active:u.is_active,password:u.newPassword||undefined}})
     u.newPassword=''
     await refresh()
     notice.value=`Perubahan user ${u.name.trim()} disimpan${passwordChanged?', termasuk kata sandi baru':''}.`
-  }catch(e:any){error.value=e?.data?.statusMessage||'Gagal menyimpan user'}
+  }catch(e:any){error.value=errorMessage(e,'Gagal menyimpan user')}
   finally{busy.value=''}
 }
 </script>

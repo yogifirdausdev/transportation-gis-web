@@ -1,8 +1,8 @@
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
-import { requireUser } from '../../../utils/auth'
-import { q } from '../../../utils/db'
-import { parseInput, rethrowUnique } from '../../../utils/validation'
+import { requireUser } from '../../../../utils/auth'
+import { q } from '../../../../utils/db'
+import { parseInput, rethrowUnique } from '../../../../utils/validation'
 
 export default defineEventHandler(async (event) => {
   const current = await requireUser(event, ['admin'])

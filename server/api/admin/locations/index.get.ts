@@ -11,6 +11,7 @@ export default defineEventHandler(async (event) => {
   if (query.district) { params.push(String(query.district)); where.push(`l.district_id=$${params.length}`) }
   if (query.year) { params.push(Number(query.year)); where.push(`l.fiscal_year=$${params.length}`) }
   if (query.status) { params.push(String(query.status)); where.push(`l.implementation_status=$${params.length}`) }
+  if (query.condition) { params.push(String(query.condition)); where.push(`l.implementation_status='EXISTING' AND l.condition=$${params.length}`) }
   const r = await q(`
     SELECT l.id,l.location_name,l.fiscal_year,l.implementation_status,l.latitude,l.longitude,l.condition,l.photo_path,
            l.source_type,l.source_file_name,l.source_row,l.import_batch_id,l.created_at,l.updated_at,

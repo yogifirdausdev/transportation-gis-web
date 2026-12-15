@@ -118,6 +118,16 @@ export default defineNitroPlugin(async () => {
       ALTER TABLE locations ADD CONSTRAINT locations_implementation_status_check CHECK (implementation_status IN ('EXISTING','PLANNED'));
     END IF;
   END $$`)
+  // v0.4 condition values: physical condition only. "Baik / Sesuai" becomes "Baik"; anything
+  // else from v0.3 (e.g. "Tidak Baik / Tidak Sesuai") needs a fresh assessment.
+  await q("UPDATE locations SET condition='Baik' WHERE condition IN ('Baik / Sesuai','Baik/Sesuai')")
+  await q("UPDATE locations SET condition='Belum Dinilai' WHERE condition NOT IN ('Baik','Rusak Ringan','Rusak Berat','Belum Dinilai')")
+  await q("UPDATE locations SET condition='Belum Dinilai' WHERE implementation_status='PLANNED' AND condition<>'Belum Dinilai'")
+  await q(`DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='locations_condition_check') THEN
+      ALTER TABLE locations ADD CONSTRAINT locations_condition_check CHECK (condition IN ('Baik','Rusak Ringan','Rusak Berat','Belum Dinilai'));
+    END IF;
+  END $$`)
 
   // Best-effort migration from common v0.1 prototype column names.
   await q(`DO $$ BEGIN
@@ -138,6 +148,7 @@ export default defineNitroPlugin(async () => {
   await q('CREATE INDEX IF NOT EXISTS locations_geom_idx ON locations USING gist(geom)')
   await q('CREATE INDEX IF NOT EXISTS locations_active_idx ON locations(deleted_at, category_id, district_id, fiscal_year)')
   await q('CREATE INDEX IF NOT EXISTS locations_status_idx ON locations(deleted_at, implementation_status)')
+  await q('CREATE INDEX IF NOT EXISTS locations_condition_idx ON locations(deleted_at, implementation_status, condition)')
 
   await q(`CREATE OR REPLACE FUNCTION locations_set_geom() RETURNS trigger AS $$
     BEGIN

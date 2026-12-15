@@ -3,7 +3,7 @@ import { RotateCcw, FileSpreadsheet, AlertTriangle } from 'lucide-vue-next'
 definePageMeta({layout:'admin',middleware:'admin'})
 const me=useState<any>('auth-user'); const {data,refresh}=await useFetch('/api/admin/imports')
 const notice=ref(''); const error=ref('')
-async function rollback(batch:any){const msg=`Rollback impor ${batch.file_name}?\n\n${batch.rollbackable_count} lokasi akan dihapus. ${batch.modified_count} lokasi yang sudah diedit manual akan dipertahankan.`;if(!confirm(msg))return;try{const r:any=await $fetch(`/api/admin/imports/${batch.id}/rollback`,{method:'POST'});notice.value=`Rollback selesai: ${r.rolledBack} dihapus, ${r.retainedModified} data yang sudah diedit dipertahankan.`;await refresh()}catch(e:any){error.value=e?.data?.statusMessage||'Rollback gagal'}}
+async function rollback(batch:any){const msg=`Rollback impor ${batch.file_name}?\n\n${batch.rollbackable_count} lokasi akan dihapus. ${batch.modified_count} lokasi yang sudah diedit manual akan dipertahankan.`;if(!confirm(msg))return;try{const r:any=await $fetch(`/api/admin/imports/${batch.id}/rollback`,{method:'POST'});notice.value=`Rollback selesai: ${r.rolledBack} dihapus, ${r.retainedModified} data yang sudah diedit dipertahankan.`;await refresh()}catch(e:any){error.value=errorMessage(e,'Rollback gagal')}}
 </script>
 <template><div class="space-y-6"><UiPageHeader title="Riwayat Impor" description="Lacak sumber data Excel dan rollback batch yang salah."/>
 <UiAlert v-if="notice" variant="success" @close="notice=''">{{notice}}</UiAlert><UiAlert v-if="error" variant="error" @close="error=''">{{error}}</UiAlert>

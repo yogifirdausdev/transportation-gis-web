@@ -1,7 +1,8 @@
-import { requireUser } from '../../../utils/auth'
-import { q } from '../../../utils/db'
-import { partFile, partText, readLimitedMultipart } from '../../../utils/multipart'
-import { saveUpload, MAX_PHOTO_BYTES } from '../../../utils/files'
+import { requireUser } from '../../../../utils/auth'
+import { q } from '../../../../utils/db'
+import { partFile, partText, readLimitedMultipart } from '../../../../utils/multipart'
+import { saveUpload, MAX_PHOTO_BYTES } from '../../../../utils/files'
+import { DEFAULT_CONDITION, conditionForStatus, isCondition } from '#shared/utils/condition'
 
 function parseFiscalYear(value: string) {
   if (!value.trim()) return null
@@ -34,7 +35,9 @@ export default defineEventHandler(async (event) => {
   const implementationStatus = parseImplementationStatus(partText(parts,'implementation_status'))
   const latitude = Number(partText(parts,'latitude'))
   const longitude = Number(partText(parts,'longitude'))
-  const condition = partText(parts,'condition') || 'Belum Dinilai'
+  const rawCondition = partText(parts,'condition') || DEFAULT_CONDITION
+  if (!isCondition(rawCondition)) throw createError({ statusCode:400, statusMessage:'Kondisi tidak valid' })
+  const condition = conditionForStatus(implementationStatus, rawCondition)
   if (!locationName || !categoryId || !districtId || !Number.isFinite(latitude) || !Number.isFinite(longitude)) {
     throw createError({ statusCode:400, statusMessage:'Data lokasi belum lengkap. Pilih kecamatan yang valid.' })
   }

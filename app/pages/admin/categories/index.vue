@@ -4,8 +4,8 @@ definePageMeta({layout:'admin',middleware:'admin'})
 const me=useState<any>('auth-user'); if(me.value?.role==='editor') await navigateTo('/admin')
 const {data,refresh}=await useFetch('/api/admin/categories')
 const newName=ref(''); const newColor=ref('#0F766E'); const newIcon=ref('map-pin'); const message=ref(''); const error=ref('')
-async function save(c:any){error.value='';message.value='';try{await $fetch(`/api/admin/categories/${c.id}`,{method:'PUT',body:{name:c.name,color:c.color,icon_key:c.icon_key}});message.value='Kategori diperbarui.';await refresh()}catch(e:any){error.value=e?.data?.statusMessage||'Gagal menyimpan'}}
-async function add(){error.value='';try{await $fetch('/api/admin/categories',{method:'POST',body:{name:newName.value,color:newColor.value,icon_key:newIcon.value}});newName.value='';newColor.value='#0F766E';newIcon.value='map-pin';await refresh()}catch(e:any){error.value=e?.data?.statusMessage||'Gagal menambah kategori'}}
+async function save(c:any){error.value='';message.value='';try{await $fetch(`/api/admin/categories/${c.id}/update`,{method:'POST',body:{name:c.name,color:c.color,icon_key:c.icon_key}});message.value='Kategori diperbarui.';await refresh()}catch(e:any){error.value=errorMessage(e,'Gagal menyimpan')}}
+async function add(){error.value='';try{await $fetch('/api/admin/categories',{method:'POST',body:{name:newName.value,color:newColor.value,icon_key:newIcon.value}});newName.value='';newColor.value='#0F766E';newIcon.value='map-pin';await refresh()}catch(e:any){error.value=errorMessage(e,'Gagal menambah kategori')}}
 </script>
 <template>
   <div class="space-y-6">
