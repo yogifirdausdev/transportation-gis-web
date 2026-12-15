@@ -15,7 +15,7 @@ Aplikasi GIS mandiri untuk mengelola dan memublikasikan titik perlengkapan jalan
 - Resilient public Leaflet map lifecycle
 - Public/Admin field separation
 - Popup peta: foto, kategori, lokasi, kecamatan, koordinat; Tahun Anggaran hanya untuk user login
-- Admin-only condition and source metadata
+- Admin-only condition (`Baik`, `Rusak Ringan`, `Rusak Berat`, `Belum Dinilai`) and source metadata
 - 44 DKI Jakarta districts as application master data
 - Optional location fiscal year (`Tahun Anggaran`)
 - Status implementasi internal: `EXISTING` / `PLANNED`, ditampilkan sebagai `Terpasang` / `Direncanakan`
@@ -69,7 +69,7 @@ Open:
 
 Download from the application or directly from:
 
-`/templates/Template_Import_Transportation_GIS_v0.3.xlsx`
+`/templates/Template_Import_Transportation_GIS_v0.4.xlsx`
 
 The `Template Import` sheet uses one row per GIS point:
 
@@ -83,10 +83,10 @@ The `Template Import` sheet uses one row per GIS point:
 | Longitude | Yes | e.g. `106.7850379` |
 | Kategori | Yes | e.g. `Speed Bump` |
 | Status | No | `Terpasang` atau `Direncanakan`. Kosong dianggap `Terpasang`. Nilai lama `Eksisting` tetap diterima |
-| Kondisi | No | Internal only. Unknown/blank values become `Belum Dinilai` with warning |
+| Kondisi | No | Internal only, for `Terpasang` rows: `Baik`, `Rusak Ringan`, `Rusak Berat` or `Belum Dinilai`. Ignored for `Direncanakan`. Unknown/blank values become `Belum Dinilai` with a warning. v0.3 values are still accepted: `Baik / Sesuai` becomes `Baik`, and `Tidak Baik / Tidak Sesuai` becomes `Belum Dinilai` so it can be reassessed |
 | Foto | No | One embedded photo per row |
 
-The template intentionally has no dropdowns. District and category values are validated during preview.
+The template has dropdowns for `Status` and `Kondisi`. District and category values are validated during preview.
 
 ## Import preview behavior
 

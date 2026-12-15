@@ -1,5 +1,6 @@
 import ExcelJS from 'exceljs'
 import { q } from './db'
+import { DEFAULT_CONDITION, normalizeCondition, type Condition } from '#shared/utils/condition'
 
 type ParsedRow = {
   rowNumber: number
@@ -22,16 +23,6 @@ export type PreviewRow = ParsedRow & {
   categoryId?: string
   normalizedCondition?: string | null
   normalizedImplementationStatus: 'EXISTING' | 'PLANNED'
-}
-
-const conditionMap: Record<string, string> = {
-  'baik / sesuai': 'Baik / Sesuai',
-  'baik/sesuai': 'Baik / Sesuai',
-  'baik': 'Baik / Sesuai',
-  'tidak baik / tidak sesuai': 'Tidak Baik / Tidak Sesuai',
-  'tidak baik/tidak sesuai': 'Tidak Baik / Tidak Sesuai',
-  'tidak baik': 'Tidak Baik / Tidak Sesuai',
-  'belum dinilai': 'Belum Dinilai'
 }
 
 const implementationStatusMap: Record<string, 'EXISTING' | 'PLANNED'> = {
@@ -143,12 +134,19 @@ export async function validateRows(rows: ParsedRow[], skipDuplicates = true): Pr
       else { status='skip'; reasons.push(`Status "${row.implementationStatus}" tidak dikenali. Gunakan Terpasang atau Direncanakan.`) }
     }
 
-    let normalizedCondition: string | null = 'Belum Dinilai'
-    if (row.condition) {
-      const mapped = conditionMap[row.condition.toLowerCase()]
-      if (mapped) normalizedCondition = mapped
-      else if (status !== 'skip') { status='warning'; reasons.push('Kondisi tidak dikenali dan akan disimpan sebagai Belum Dinilai') }
-    } else if (status !== 'skip') { status='warning'; reasons.push('Kondisi kosong dan akan disimpan sebagai Belum Dinilai') }
+    // Condition only applies to installed equipment; planned rows ignore the column.
+    let normalizedCondition: Condition = DEFAULT_CONDITION
+    if (normalizedImplementationStatus === 'EXISTING') {
+      const hint = 'Gunakan Baik, Rusak Ringan, Rusak Berat, atau Belum Dinilai.'
+      if (row.condition) {
+        const { condition, legacy } = normalizeCondition(row.condition)
+        if (condition) normalizedCondition = condition
+        if (status !== 'skip') {
+          if (legacy) { status='warning'; reasons.push(`Kondisi "${row.condition}" dari template lama disimpan sebagai Belum Dinilai dan perlu dinilai ulang. ${hint}`) }
+          else if (!condition) { status='warning'; reasons.push(`Kondisi "${row.condition}" tidak dikenali dan akan disimpan sebagai Belum Dinilai. ${hint}`) }
+        }
+      } else if (status !== 'skip') { status='warning'; reasons.push('Kondisi kosong dan akan disimpan sebagai Belum Dinilai') }
+    }
     if (!row.photo && status !== 'skip') { status='warning'; reasons.push('Foto tidak ditemukan') }
 
     if (status !== 'skip' && category && row.latitude != null && row.longitude != null) {

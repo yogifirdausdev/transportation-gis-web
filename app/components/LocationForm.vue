@@ -12,7 +12,7 @@ const form = reactive({
   implementation_status: props.model?.implementation_status || "EXISTING",
   latitude: props.model?.latitude ?? null,
   longitude: props.model?.longitude ?? null,
-  condition: props.model?.condition || "Belum Dinilai",
+  condition: props.model?.condition || DEFAULT_CONDITION,
 });
 const appPath = useAppPath();
 
@@ -96,17 +96,21 @@ function submit() {
             placeholder="Contoh: 2027"
           />
         </div>
-        <div class="space-y-2">
+        <div v-if="form.implementation_status === 'EXISTING'" class="space-y-2">
           <UiLabel
             >Kondisi
             <span class="text-xs font-normal text-slate-400"
               >(internal)</span
             ></UiLabel
           ><UiSelect v-model="form.condition"
-            ><option>Baik / Sesuai</option>
-            <option>Tidak Baik / Tidak Sesuai</option>
-            <option>Belum Dinilai</option></UiSelect
+            ><option v-for="c in CONDITIONS" :key="c" :value="c">{{ c }}</option></UiSelect
           >
+        </div>
+        <div v-else class="space-y-2">
+          <UiLabel>Kondisi</UiLabel>
+          <p class="flex h-10 items-center text-sm text-slate-500">
+            Dinilai setelah terpasang.
+          </p>
         </div>
         <div class="space-y-2">
           <UiLabel>Latitude</UiLabel

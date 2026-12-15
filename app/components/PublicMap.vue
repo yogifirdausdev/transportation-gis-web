@@ -54,6 +54,10 @@ function popupHtml(item: any, authenticated: boolean, canEdit: boolean) {
     authenticated && item.fiscal_year != null
       ? `<div><strong>Tahun Anggaran:</strong> ${escapeHtml(item.fiscal_year)}</div>`
       : "";
+  const condition =
+    authenticated && item.condition && item.implementation_status !== "PLANNED"
+      ? `<div><strong>Kondisi:</strong> ${escapeHtml(item.condition)}</div>`
+      : "";
   const editHref =
     authenticated && canEdit && item.id != null
       ? router.resolve({
@@ -63,14 +67,21 @@ function popupHtml(item: any, authenticated: boolean, canEdit: boolean) {
   const edit = editHref
     ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0"><a class="gis-popup-edit" href="${escapeHtml(editHref)}">Edit Lokasi</a></div>`
     : "";
-  return `<div style="min-width:220px;max-width:280px">${photo}<div style="font-weight:700;margin-bottom:8px;color:#0f172a">${escapeHtml(item.category)}</div><div style="font-size:13px;line-height:1.75;color:#475569"><div><strong>Status:</strong> ${statusLabel(item.implementation_status)}</div><div><strong>Lokasi:</strong> ${escapeHtml(item.location_name)}</div><div><strong>Kecamatan:</strong> ${escapeHtml(item.district)}</div>${year}<div><strong>Koordinat:</strong> ${Number(item.latitude).toFixed(7)}, ${Number(item.longitude).toFixed(7)}</div></div>${edit}</div>`;
+  return `<div style="min-width:220px;max-width:280px">${photo}<div style="font-weight:700;margin-bottom:8px;color:#0f172a">${escapeHtml(item.category)}</div><div style="font-size:13px;line-height:1.75;color:#475569"><div><strong>Status:</strong> ${statusLabel(item.implementation_status)}</div><div><strong>Lokasi:</strong> ${escapeHtml(item.location_name)}</div><div><strong>Kecamatan:</strong> ${escapeHtml(item.district)}</div>${year}${condition}<div><strong>Koordinat:</strong> ${Number(item.latitude).toFixed(7)}, ${Number(item.longitude).toFixed(7)}</div></div>${edit}</div>`;
 }
 
 function markerHtml(item: any) {
   const color = safeColor(item.category_color);
   const planned = item.implementation_status === "PLANNED";
   const iconColor = planned ? color : "#ffffff";
-  return `<div class="gis-marker ${planned ? "gis-marker--planned" : "gis-marker--existing"}" style="--marker-color:${color}">${markerIconSvg(item.category_icon_key, { size: item.category_icon_key === "speed-bump" ? 22 : 18, color: iconColor, strokeWidth: 2.2 })}</div>`;
+  // Only signed-in users receive a condition, so the damage dots never show publicly.
+  const damage =
+    !planned && item.condition === "Rusak Berat"
+      ? " gis-marker--rusak-berat"
+      : !planned && item.condition === "Rusak Ringan"
+        ? " gis-marker--rusak-ringan"
+        : "";
+  return `<div class="gis-marker ${planned ? "gis-marker--planned" : "gis-marker--existing"}${damage}" style="--marker-color:${color}">${markerIconSvg(item.category_icon_key, { size: item.category_icon_key === "speed-bump" ? 22 : 18, color: iconColor, strokeWidth: 2.2 })}</div>`;
 }
 
 async function loadMarkers() {

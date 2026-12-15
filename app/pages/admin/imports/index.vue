@@ -9,7 +9,7 @@ import {
 } from "lucide-vue-next";
 definePageMeta({ layout: "admin", middleware: "admin" });
 const baseURL = useRuntimeConfig().app.baseURL.replace(/\/+$/, "");
-const templateUrl = `${baseURL}/templates/Template_Import_Transportation_GIS_v0.3.xlsx`;
+const templateUrl = `${baseURL}/templates/Template_Import_Transportation_GIS_v0.4.xlsx`;
 const file = ref<File | null>(null);
 const skipDuplicates = ref(true);
 const loading = ref(false);
@@ -242,7 +242,10 @@ function rowClass(row: any) {
                     }}</UiBadge
                   >
                 </td>
-                <td class="px-3 py-3">{{ row.condition }}</td>
+                <td class="px-3 py-3">
+                  <span v-if="row.implementationStatus === 'PLANNED'" class="text-slate-400">—</span>
+                  <UiBadge v-else :variant="conditionBadgeVariant(row.condition)">{{ row.condition }}</UiBadge>
+                </td>
                 <td class="px-3 py-3">
                   <UiBadge :variant="row.hasPhoto ? 'success' : 'warning'">{{
                     row.hasPhoto ? "Ada" : "Tidak ada"

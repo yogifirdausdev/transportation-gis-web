@@ -70,6 +70,30 @@
   border: 3px dashed var(--marker-color);
 }
 
+/* Damage dot on installed equipment (signed-in users only). */
+.gis-marker--rusak-berat,
+.gis-marker--rusak-ringan {
+  position: relative;
+}
+.gis-marker--rusak-berat::after,
+.gis-marker--rusak-ringan::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 9999px;
+  box-sizing: border-box;
+}
+.gis-marker--rusak-berat::after {
+  background: #dc2626;
+}
+.gis-marker--rusak-ringan::after {
+  background: #f59e0b;
+}
+
 /* Secondary action in an authenticated location popup. */
 .leaflet-popup-content a.gis-popup-edit {
   display: inline-flex;
